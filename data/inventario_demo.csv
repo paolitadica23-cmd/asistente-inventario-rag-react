@@ -1,0 +1,11 @@
+producto,categoria,stock,ventas_diarias,dias_para_vencer,cadena_frio
+Acetaminofén 500 mg x100,Analgésicos,400,8,120,no
+Amoxicilina 500 mg x21,Antibióticos,180,3,45,no
+Insulina glargina 100 UI/ml,Endocrinología,24,2,60,sí
+Ibuprofeno 400 mg x50,Analgésicos,150,5,25,no
+Loratadina 10 mg x30,Antialérgicos,90,4,200,no
+Vacuna influenza,Vacunas,40,1,35,sí
+Omeprazol 20 mg x28,Gastro,300,6,70,no
+Suero oral sobre,Hidratación,60,10,300,no
+Metformina 850 mg x60,Endocrinología,210,7,40,no
+Jarabe para la tos 120 ml,Respiratorio,50,2,12,no
