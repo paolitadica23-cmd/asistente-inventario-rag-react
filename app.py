@@ -25,6 +25,7 @@ EJEMPLOS_RAG = [
     "¿Cuál es la meta institucional de merma por vencimiento?",
 ]
 LIMITE_PREGUNTA = 400
+ICONOS = {"buscar_politica": "📄", "consultar_inventario": "📦", "calcular_riesgo": "⚖️", "responder": "✅"}
 
 
 def obtener_clave() -> str | None:
@@ -40,10 +41,31 @@ def cargar_asistente(clave: str) -> Asistente:
     return Asistente(GeminiClient(clave))
 
 
-# ---------------------------------------------------------------- Encabezado
-st.title("💊 Asistente de inventario · RAG + agente ReAct")
-st.caption("Lee la política de vencimientos de una droguería (documento de ejemplo) y usa herramientas "
-           "para decidir qué hacer con cada producto. · Actividad Proyecto Final · Inteligencia Artificial 1")
+# ---------------------------------------------------------------- Estilos y encabezado
+st.markdown("""
+<style>
+.block-container {padding-top: 2rem; max-width: 1200px;}
+.hero {background: linear-gradient(120deg, #0f766e 0%, #0e7490 55%, #1d4ed8 100%);
+       border-radius: 18px; padding: 28px 32px; margin-bottom: 18px; color: #fff;}
+.hero h1 {color: #fff; font-size: 2rem; margin: 0 0 6px 0; padding: 0; line-height: 1.2;}
+.hero p {color: #e0f2fe; margin: 0; font-size: 1rem;}
+.chips {margin-top: 14px;}
+.chip {display: inline-block; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35);
+       border-radius: 999px; padding: 3px 12px; margin: 0 6px 6px 0; font-size: .82rem; color: #fff;}
+div[data-testid="stMetric"] {background: rgba(148,163,184,.12); border: 1px solid rgba(148,163,184,.3);
+       border-radius: 14px; padding: 14px 18px;}
+div[data-testid="stMetricValue"] {font-size: 2.2rem;}
+button[data-baseweb="tab"] {font-size: 1rem; font-weight: 600;}
+section[data-testid="stSidebar"] .stButton button {text-align: left; font-size: .85rem; border-radius: 12px;}
+.paso {border-left: 4px solid #0e7490; padding: 4px 0 4px 12px; margin: 10px 0 4px 0; font-weight: 600;}
+</style>
+<div class="hero">
+  <h1>💊 Asistente de inventario</h1>
+  <p>Pregunta en lenguaje natural qué hacer con los productos próximos a vencer. Lee la política, consulta el inventario y razona paso a paso.</p>
+  <div class="chips"><span class="chip">RAG</span><span class="chip">Agente ReAct</span>
+  <span class="chip">Gemini</span><span class="chip">FAISS</span><span class="chip">Streamlit</span></div>
+</div>
+""", unsafe_allow_html=True)
 
 clave = obtener_clave()
 if not clave:
@@ -88,7 +110,7 @@ with tab_agente:
             if m.get("pasos"):
                 with st.expander(f"Ver los {len(m['pasos'])} pasos del agente"):
                     for p in m["pasos"]:
-                        st.markdown(f"**Paso {p['paso']} · Acción:** `{p['accion']}`")
+                        st.markdown(f"<div class='paso'>Paso {p['paso']} · {ICONOS.get(p['accion'], '▪️')} {p['accion']}</div>", unsafe_allow_html=True)
                         st.caption(f"Pensamiento: {p['pensamiento']}")
                         if p["observacion"]:
                             st.code(p["observacion"], language="text")
@@ -112,7 +134,7 @@ with tab_agente:
             if pasos:
                 with st.expander(f"Ver los {len(pasos)} pasos del agente", expanded=True):
                     for p in pasos:
-                        st.markdown(f"**Paso {p['paso']} · Acción:** `{p['accion']}`")
+                        st.markdown(f"<div class='paso'>Paso {p['paso']} · {ICONOS.get(p['accion'], '▪️')} {p['accion']}</div>", unsafe_allow_html=True)
                         st.caption(f"Pensamiento: {p['pensamiento']}")
                         if p["observacion"]:
                             st.code(p["observacion"], language="text")
@@ -145,7 +167,11 @@ with tab_inv:
     c1.metric("🔴 Riesgo ALTO", int((tabla["riesgo"] == "ALTO").sum()))
     c2.metric("🟠 Riesgo MEDIO", int((tabla["riesgo"] == "MEDIO").sum()))
     c3.metric("🟢 Riesgo BAJO", int((tabla["riesgo"] == "BAJO").sum()))
-    st.dataframe(tabla, use_container_width=True, hide_index=True)
+    colores = {"ALTO": "background-color:#fecaca;color:#7f1d1d;font-weight:700",
+               "MEDIO": "background-color:#fed7aa;color:#7c2d12;font-weight:700",
+               "BAJO": "background-color:#bbf7d0;color:#14532d;font-weight:700"}
+    estilo = tabla.style.map(lambda v: colores.get(v, ""), subset=["riesgo"])
+    st.dataframe(estilo, use_container_width=True, hide_index=True)
 
 # ---------------------------------------------------------------- Pestaña: información
 with tab_info:
